@@ -5,7 +5,9 @@ import MobileTabBar from "../components/MobileTabBar";
 
 export const PublicLayout = () => {
   return (
-    <div className="flex min-h-screen flex-col bg-white pb-16 lg:pb-0">
+    // Phones: room at the bottom for the tab bar (pb-16), plus the sticky buy / checkout bar
+    // when a page has one (marked data-mobile-cta), so neither covers the end of the footer.
+    <div className="flex min-h-screen flex-col bg-white pb-16 has-[[data-mobile-cta]]:pb-36 lg:pb-0 lg:has-[[data-mobile-cta]]:pb-0">
       <Navbar />
       <main className="flex-1">
         <Outlet />

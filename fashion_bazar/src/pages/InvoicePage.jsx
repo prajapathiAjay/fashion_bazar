@@ -50,7 +50,7 @@ function InvoicePage() {
         </button>
       </div>
 
-      <article className="mx-auto max-w-3xl rounded-2xl bg-white p-8 text-sm text-ink shadow-sm print:max-w-none print:rounded-none print:shadow-none">
+      <article className="mx-auto max-w-3xl rounded-2xl bg-white p-5 text-sm text-ink shadow-sm sm:p-8 print:max-w-none print:rounded-none print:shadow-none">
         <header className="flex flex-wrap items-start justify-between gap-6 border-b border-line pb-6">
           <div>
             <p className="font-display text-2xl font-bold">{storeName}</p>
@@ -58,7 +58,7 @@ function InvoicePage() {
               <p key={line} className="mt-0.5 text-xs text-muted">{line}</p>
             ))}
           </div>
-          <div className="text-right">
+          <div className="sm:text-right">
             <p className="text-lg font-bold uppercase tracking-wider">Invoice</p>
             <p className="mt-1 text-xs text-muted">Invoice no. <span className="font-semibold text-ink">{order.orderNumber}</span></p>
             <p className="text-xs text-muted">Order date: {formatDate(order.createdAt)}</p>
@@ -91,21 +91,21 @@ function InvoicePage() {
           <thead>
             <tr className="border-b border-line text-[11px] uppercase tracking-wider text-subtle">
               <th className="py-2 font-semibold">Item</th>
-              <th className="py-2 text-right font-semibold">Qty</th>
-              <th className="py-2 text-right font-semibold">Price</th>
-              <th className="py-2 text-right font-semibold">Amount</th>
+              <th className="py-2 pl-3 text-right font-semibold">Qty</th>
+              <th className="py-2 pl-3 text-right font-semibold">Price</th>
+              <th className="py-2 pl-3 text-right font-semibold">Amount</th>
             </tr>
           </thead>
           <tbody>
             {order.items.map((item, i) => (
               <tr key={i} className="border-b border-line align-top">
-                <td className="py-3 pr-3">
+                <td className="py-3">
                   {item.name}
                   {item.size && <span className="block text-xs text-muted">Size {item.size}</span>}
                 </td>
-                <td className="py-3 text-right tabular-nums">{item.quantity}</td>
-                <td className="py-3 text-right tabular-nums">{formatPrice(item.price)}</td>
-                <td className="py-3 text-right tabular-nums">{formatPrice(item.price * item.quantity)}</td>
+                <td className="whitespace-nowrap py-3 pl-3 text-right tabular-nums">{item.quantity}</td>
+                <td className="whitespace-nowrap py-3 pl-3 text-right tabular-nums">{formatPrice(item.price)}</td>
+                <td className="whitespace-nowrap py-3 pl-3 text-right tabular-nums">{formatPrice(item.price * item.quantity)}</td>
               </tr>
             ))}
           </tbody>

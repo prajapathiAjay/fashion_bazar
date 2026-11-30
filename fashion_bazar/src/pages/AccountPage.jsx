@@ -347,6 +347,7 @@ function StatTiles({ onSelect, orderCount, wishlistCount, addressCount }) {
     },
     {
       label: "Saved addresses",
+      short: "Addresses", // fits the narrow phone tile
       value: addressCount,
       icon: MapPin,
       tone: "bg-mint-50 text-mint",
@@ -355,8 +356,9 @@ function StatTiles({ onSelect, orderCount, wishlistCount, addressCount }) {
   ];
 
   return (
-    <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-      {stats.map(({ label, value, icon, tone, tab }, i) => {
+    // three across on every screen; on phones each tile stacks icon over number
+    <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-4">
+      {stats.map(({ label, short, value, icon, tone, tab }, i) => {
         const inner = (
           <>
             <IconChip
@@ -368,12 +370,19 @@ function StatTiles({ onSelect, orderCount, wishlistCount, addressCount }) {
                 {value}
               </span>
               <span className="block truncate text-xs text-subtle">
-                {label}
+                {short ? (
+                  <>
+                    <span className="sm:hidden">{short}</span>
+                    <span className="hidden sm:inline">{label}</span>
+                  </>
+                ) : (
+                  label
+                )}
               </span>
             </span>
           </>
         );
-        const cls = `group flex animate-fade-up items-center gap-3 rounded-3xl border border-line bg-white p-4 transition-all hover:-translate-y-1 hover:shadow-[0_14px_36px_rgba(26,16,51,0.08)] sm:p-5`;
+        const cls = `group flex min-w-0 animate-fade-up flex-col items-start gap-2 rounded-2xl border border-line bg-white p-3 transition-all sm:flex-row sm:items-center sm:gap-3 sm:rounded-3xl hover:-translate-y-1 hover:shadow-[0_14px_36px_rgba(26,16,51,0.08)] sm:p-5`;
         const style = { animationDelay: `${80 + i * 60}ms` };
         return tab ? (
           <button

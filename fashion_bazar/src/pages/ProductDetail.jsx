@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import SmartImage from "../components/SmartImage";
@@ -222,6 +222,20 @@ function ProductDetail() {
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
 
+  // Mobile: the sticky add-to-bag bar hides while the main buttons are on screen,
+  // so the shopper never sees two "Add to bag" buttons at once.
+  const [actionsEl, setActionsEl] = useState(null);
+  const [actionsInView, setActionsInView] = useState(false);
+  useEffect(() => {
+    if (!actionsEl) return;
+    // bottom margin = tab bar + sticky bar, which cover the bottom of the screen
+    const io = new IntersectionObserver(([entry]) => setActionsInView(entry.isIntersecting), {
+      rootMargin: "0px 0px -136px 0px",
+    });
+    io.observe(actionsEl);
+    return () => io.disconnect();
+  }, [actionsEl]);
+
   const { productId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -364,7 +378,7 @@ function ProductDetail() {
   );
 
   return (
-    <div className="overflow-x-clip pb-36 lg:pb-0">
+    <div className="overflow-x-clip pb-8 lg:pb-0">
       <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="mb-5 lg:mb-7">
@@ -526,23 +540,24 @@ function ProductDetail() {
             </fieldset>
 
             {/* Quantity + actions */}
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <div className="flex h-12 items-center rounded-full border border-line-strong" role="group" aria-label="Quantity">
+            {/* one row on every screen: quantity, Add to bag (takes the rest), wishlist */}
+            <div ref={setActionsEl} className="mt-7 flex items-center gap-2 sm:gap-3">
+              <div className="flex h-12 shrink-0 items-center rounded-full border border-line-strong" role="group" aria-label="Quantity">
                 <button
                   type="button"
                   onClick={() => setQty((q) => Math.max(1, q - 1))}
                   disabled={qty <= 1}
-                  className="flex h-12 w-11 items-center justify-center rounded-l-full text-ink hover:bg-mist disabled:opacity-40"
+                  className="flex h-12 w-10 items-center justify-center rounded-l-full text-ink hover:bg-mist disabled:opacity-40 sm:w-11"
                   aria-label="Decrease quantity"
                 >
                   <Minus size={15} />
                 </button>
-                <span className="w-8 text-center text-sm font-bold text-ink" aria-live="polite">{qty}</span>
+                <span className="w-7 text-center text-sm font-bold text-ink sm:w-8" aria-live="polite">{qty}</span>
                 <button
                   type="button"
                   onClick={() => setQty((q) => Math.min(stock, q + 1))}
                   disabled={qty >= stock}
-                  className="flex h-12 w-11 items-center justify-center rounded-r-full text-ink hover:bg-mist disabled:opacity-40"
+                  className="flex h-12 w-10 items-center justify-center rounded-r-full text-ink hover:bg-mist disabled:opacity-40 sm:w-11"
                   aria-label="Increase quantity"
                 >
                   <Plus size={15} />
@@ -553,7 +568,7 @@ function ProductDetail() {
                 type="button"
                 onClick={handleAddToBag}
                 disabled={adding || soldOut}
-                className={`flex h-12 min-w-[10rem] flex-1 items-center justify-center gap-2 rounded-full text-sm font-bold text-white shadow-[0_10px_24px_rgba(124,58,237,0.25)] transition-all hover:-translate-y-0.5 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 ${
+                className={`flex h-12 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 text-sm font-bold text-white shadow-[0_10px_24px_rgba(124,58,237,0.25)] transition-all hover:-translate-y-0.5 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 ${
                   addedToBag ? "bg-success" : "bg-brand-gradient"
                 }`}
               >
@@ -793,7 +808,14 @@ function ProductDetail() {
       </div>
 
       {/* ---------------- Mobile sticky add-to-bag ---------------- */}
-      <div className="fixed inset-x-0 bottom-16 z-40 border-t border-line bg-white/95 px-4 py-3 shadow-[0_-8px_24px_rgba(27,21,35,0.08)] backdrop-blur lg:hidden">
+      <div
+        data-mobile-cta
+        aria-hidden={actionsInView || undefined}
+        inert={actionsInView || undefined}
+        className={`fixed inset-x-0 bottom-16 z-40 border-t border-line bg-white/95 px-4 py-3 shadow-[0_-8px_24px_rgba(27,21,35,0.08)] backdrop-blur transition-all duration-300 lg:hidden ${
+          actionsInView ? "pointer-events-none translate-y-4 opacity-0" : "translate-y-0 opacity-100"
+        }`}
+      >
         <div className="mx-auto flex max-w-xl items-center gap-3">
           <div className="min-w-0">
             <p className="flex items-baseline gap-1.5">

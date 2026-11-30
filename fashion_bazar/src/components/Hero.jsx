@@ -125,13 +125,13 @@ function Hero() {
                   fetchPriority="high"
                   imgClassName="transition-transform duration-[1200ms] ease-out group-hover:scale-105"
                 />
-                <span className="absolute inset-x-0 top-0 bg-gradient-to-b from-ink/55 to-transparent p-5 pb-20 sm:p-6 sm:pb-24">
+                <span className="absolute inset-x-0 top-0 bg-gradient-to-b from-ink/55 to-transparent p-4 pb-20 sm:p-6 sm:pb-24">
                   <span className="block text-[10px] font-medium uppercase tracking-[0.3em] text-white/75">
                     Look 01 · Women
                   </span>
-                  <span className="mt-1 flex items-center gap-2 font-display text-xl text-white sm:text-2xl">
+                  <span className="mt-1 flex items-start gap-2 font-display text-lg leading-snug text-white sm:items-center sm:text-2xl">
                     The tailored coat edit
-                    <ArrowUpRight size={18} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    <ArrowUpRight size={18} className="mt-1 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 sm:mt-0" />
                   </span>
                 </span>
               </Link>

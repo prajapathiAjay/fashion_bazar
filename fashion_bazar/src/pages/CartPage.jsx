@@ -217,7 +217,7 @@ function CartItem({ item }) {
             )}
             <Link
               to={`/products/${product?._id}`}
-              className="mt-0.5 block truncate text-[15px] font-semibold text-ink hover:text-brand sm:text-base"
+              className="mt-0.5 line-clamp-2 text-[15px] font-semibold leading-snug text-ink hover:text-brand sm:text-base"
             >
               {product?.name}
             </Link>
@@ -318,7 +318,7 @@ function YouMightAlsoLike({ excludeIds = [] }) {
 function EmptyBag() {
   const { data: categories = [] } = useGetCategoryQuery();
   return (
-    <div className="mx-auto max-w-7xl px-5 pb-36 pt-12 sm:px-6 lg:px-8 lg:pb-16 lg:pt-16">
+    <div className="mx-auto max-w-7xl px-5 pb-16 pt-12 sm:px-6 lg:px-8 lg:pt-16">
       <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-50 via-white to-sun-50 px-6 py-14 text-center sm:py-20">
         <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 animate-blob rounded-full bg-brand/15 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 animate-blob rounded-full bg-pop/15 blur-3xl [animation-delay:-5s]" />
@@ -415,7 +415,7 @@ function CartPage() {
     defaultShipping.freeAbove != null && defaultShipping.price > 0 ? defaultShipping.freeAbove : null;
 
   return (
-    <div className="mx-auto max-w-7xl px-5 pb-36 pt-8 sm:px-6 lg:px-8 lg:pb-16 lg:pt-10">
+    <div className="mx-auto max-w-7xl px-5 pb-12 pt-8 sm:px-6 lg:px-8 lg:pb-16 lg:pt-10">
       {/* Header */}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -547,7 +547,7 @@ function CartPage() {
       <YouMightAlsoLike excludeIds={cartItems.map((item) => item.productID?._id)} />
 
       {/* Mobile sticky checkout bar */}
-      <div className="fixed inset-x-0 bottom-16 z-30 border-t border-line bg-white/95 px-4 py-3 shadow-[0_-10px_30px_-15px_rgba(26,16,51,0.25)] backdrop-blur lg:hidden">
+      <div data-mobile-cta className="fixed inset-x-0 bottom-16 z-30 border-t border-line bg-white/95 px-4 py-3 shadow-[0_-10px_30px_-15px_rgba(26,16,51,0.25)] backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-xl items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-medium text-subtle">
