@@ -34,6 +34,7 @@ import { useAddToWishlistMutation, useDeleteFromWishListMutation } from "../lib/
 import { useIsWishlist } from "../hooks/isWishList";
 import { useFreeShipping } from "../hooks/useFreeShipping";
 import { useAddReviewMutation,useGetReviewQuery } from "../lib/api/reviewApi";
+import { ErrorState, LoadingState } from "../components/QueryState";
 
 const SIZE_GUIDE = [
   { size: "XS", bust: "80", waist: "62", hip: "88" },
@@ -241,7 +242,7 @@ function ProductDetail() {
   const location = useLocation();
   const token = useSelector((state) => state.auth.token);
 
-  const { data: product, isLoading, error } = useGetProductsByIdQuery(productId);
+  const { data: product, isLoading, error, isFetching, refetch } = useGetProductsByIdQuery(productId);
   const { data: reviews } = useGetReviewQuery(productId);
   const { data: categories } = useGetCategoryQuery();
   // "You might also like": other products from the same categories
@@ -344,8 +345,19 @@ function ProductDetail() {
     await addReview(review).unwrap();
   };
 
-  if (isLoading) {
-    return <p className="mx-auto max-w-7xl px-4 py-24 text-center text-sm text-muted">Loading product…</p>;
+  if (isLoading) return <LoadingState label="Loading product…" rows={2} className="max-w-7xl" />;
+  // 404 / 400 = the product really doesn't exist. Anything else (server down, no internet)
+  // is temporary, so offer a retry instead of claiming the product is gone.
+  const notFound = error?.status === 404 || error?.status === 400;
+  if (error && !notFound && !product) {
+    return (
+      <ErrorState
+        title="We couldn't load this product"
+        message="Check your connection and try again."
+        onRetry={refetch}
+        retrying={isFetching}
+      />
+    );
   }
   if (error || !product) {
     return (

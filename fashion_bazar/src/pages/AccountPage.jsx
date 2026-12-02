@@ -54,6 +54,7 @@ import { baseApi } from "../lib/api/baseApi";
 import { logout, setCredentials } from "../lib/slices/authSlice";
 import { useForm } from "react-hook-form";
 import {useCart} from "../hooks/isCart"
+import { ErrorState } from "../components/QueryState";
 const NAV_ITEMS = [
   {
     id: "orders",
@@ -986,7 +987,7 @@ function OrderDetails({ order }) {
 
 function OrdersPanel({ orderId }) {
   const [filter, setFilter] = useState("All");
-  const { data: serverOrders, isLoading } = useGetMyOrdersQuery();
+  const { data: serverOrders, isLoading, isError, isFetching, refetch } = useGetMyOrdersQuery();
   const ORDERS = (serverOrders ?? []).map(toCardOrder);
   const visible =
     filter === "All" ? ORDERS : ORDERS.filter((o) => o.status === filter);
@@ -1007,6 +1008,22 @@ function OrdersPanel({ orderId }) {
             <div key={i} className={`${CARD_CLASS} h-36 animate-pulse bg-mist`} />
           ))}
         </div>
+      </div>
+    );
+  }
+
+  // Without this, a failed request would look like "you have no orders yet".
+  if (isError && !serverOrders) {
+    return (
+      <div>
+        <PanelHeader title="Your orders" desc="Track, return or buy your favourites again." />
+        <ErrorState
+          title="We couldn't load your orders"
+          message="Your orders are safe. Check your connection and try again."
+          onRetry={refetch}
+          retrying={isFetching}
+          className="py-12"
+        />
       </div>
     );
   }

@@ -32,6 +32,7 @@ import {
 } from "../lib/api/cartApi";
 import { useSelector } from "react-redux";
 import { useAddToWishlistMutation ,useDeleteFromWishListMutation} from "../lib/api/wishlistApi";
+import { ErrorState, LoadingState } from "../components/QueryState";
 
 
 // colours for the category chips on the empty bag (the categories themselves come from the API)
@@ -388,7 +389,13 @@ function CartPage() {
 
   const token = useSelector((state) => state.auth.token);
   // the bag lives on the server, so it needs a login (skip the request when logged out)
-  const { data: cartItems = [], isLoading, isError } = useGetCartItemsQuery(undefined, { skip: !token });
+  const {
+    data: cartItems = [],
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+  } = useGetCartItemsQuery(undefined, { skip: !token });
   // delivery options set by the admin (defaults only while loading); the bag shows the default (first) one
   const { data: shippingData } = useGetShippingQuery();
   const defaultShipping = (shippingData?.length ? shippingData : DEFAULT_SHIPPING)[0];
@@ -397,8 +404,17 @@ function CartPage() {
 
   // all hooks are above; early returns are safe from here on
   if (!token) return <Navigate to="/login" replace state={{ from: "/cart" }} />;
-  if (isLoading) return <p className="p-6">Loading bag...</p>;
-  if (isError) return <p className="p-6">Couldn&apos;t load your bag.</p>;
+  if (isLoading) return <LoadingState label="Loading your bag…" />;
+  if (isError) {
+    return (
+      <ErrorState
+        title="We couldn't load your bag"
+        message="Your items are safe. Check your connection and try again."
+        onRetry={refetch}
+        retrying={isFetching}
+      />
+    );
+  }
   if (cartItems.length === 0) return <EmptyBag />;
 
   const subtotal = cartItems.reduce(

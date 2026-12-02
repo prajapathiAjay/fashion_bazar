@@ -1,7 +1,19 @@
-import { Link, Outlet } from "react-router-dom";
+import { Suspense } from "react";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+import ErrorBoundary from "../components/ErrorBoundary";
+
+// Placeholder shaped like the login / register card while its code downloads.
+const FormLoader = () => (
+  <div role="status" aria-live="polite" className="mx-auto max-w-md px-5 py-10">
+    <span className="sr-only">Loading…</span>
+    <div className="h-105 animate-pulse rounded-3xl bg-white/70" />
+  </div>
+);
 
 export const AuthLayout = () => {
+  const { pathname } = useLocation();
+
   return (
     <div className="relative min-h-screen overflow-hidden bg-mist">
       <div className="pointer-events-none absolute -left-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-sun-50 blur-3xl" />
@@ -23,7 +35,11 @@ export const AuthLayout = () => {
       </header>
 
       <main className="relative">
-        <Outlet />
+        <ErrorBoundary resetKey={pathname}>
+          <Suspense fallback={<FormLoader />}>
+            <Outlet />
+          </Suspense>
+        </ErrorBoundary>
       </main>
     </div>
   );

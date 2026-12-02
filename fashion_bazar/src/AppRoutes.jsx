@@ -1,23 +1,30 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { PublicLayout } from "./layouts/PublicLayout";
 import { AuthLayout } from "./layouts/AuthLayout";
+import ErrorBoundary from "./components/ErrorBoundary";
+import PageLoader from "./components/PageLoader";
+// Home is the most visited page, so it stays in the main bundle and shows instantly.
 import Home from "./pages/Home";
-import AuthPage from "./pages/AuthPage";
-import ShopPage from "./pages/ShopPage";
-import ProductDetail from "./pages/ProductDetail";
-import CartPage from "./pages/CartPage";
-import CheckoutPage from "./pages/CheckoutPage";
-import AccountPage from "./pages/AccountPage";
-import NotFound from "./pages/NotFound";
-import AboutPage from "./pages/AboutPage";
-import ContactPage from "./pages/ContactPage";
-import FaqPage from "./pages/FaqPage";
-import PrivacyPage from "./pages/PrivacyPage";
-import TermsPage from "./pages/TermsPage";
-import CookiesPage from "./pages/CookiesPage";
-import ForgotPasswordPage from "./pages/ForgotPasswordPage";
-import ResetPasswordPage from "./pages/ResetPasswordPage";
-import InvoicePage from "./pages/InvoicePage";
+
+// Every other page is code-split: its JavaScript downloads only when someone opens it.
+// While it downloads, the <Suspense> in the layout shows <PageLoader />.
+const AuthPage = lazy(() => import("./pages/AuthPage"));
+const ShopPage = lazy(() => import("./pages/ShopPage"));
+const ProductDetail = lazy(() => import("./pages/ProductDetail"));
+const CartPage = lazy(() => import("./pages/CartPage"));
+const CheckoutPage = lazy(() => import("./pages/CheckoutPage"));
+const AccountPage = lazy(() => import("./pages/AccountPage"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const AboutPage = lazy(() => import("./pages/AboutPage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
+const FaqPage = lazy(() => import("./pages/FaqPage"));
+const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
+const TermsPage = lazy(() => import("./pages/TermsPage"));
+const CookiesPage = lazy(() => import("./pages/CookiesPage"));
+const ForgotPasswordPage = lazy(() => import("./pages/ForgotPasswordPage"));
+const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
+const InvoicePage = lazy(() => import("./pages/InvoicePage"));
 
 const AppRoutes = () => {
   return (
@@ -46,8 +53,17 @@ const AppRoutes = () => {
         <Route path="*" element={<NotFound />} />
       </Route>
 
-      {/* printable invoice: no header / footer around it */}
-      <Route path="/orders/:orderId/invoice" element={<InvoicePage />} />
+      {/* printable invoice: no header / footer around it, so it gets its own boundaries */}
+      <Route
+        path="/orders/:orderId/invoice"
+        element={
+          <ErrorBoundary>
+            <Suspense fallback={<PageLoader />}>
+              <InvoicePage />
+            </Suspense>
+          </ErrorBoundary>
+        }
+      />
 
       <Route element={<AuthLayout />}>
         <Route path="/login" element={<AuthPage />} />

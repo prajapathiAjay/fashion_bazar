@@ -36,6 +36,7 @@ import { couponAmount, couponLabel } from "../utils/coupon";
 import { useGetShippingQuery } from "../lib/api/shippingApi";
 import { DEFAULT_SHIPPING, calcShipping, etaLabel } from "../utils/shipping";
 import { loadRazorpay } from "../utils/loadRazorpay";
+import { ErrorState, LoadingState } from "../components/QueryState";
 /* ------------------------------------------------------------------ */
 
 // Razorpay's popup itself offers UPI, cards, netbanking and wallets, so it's one option here
@@ -356,8 +357,20 @@ function CheckoutPage() {
   /* ---- data from API ---- */
   const token = useSelector((state) => state.auth.token);
   // checkout needs a login; skip the requests when logged out (redirect is below the hooks)
-  const { data: cartItems } = useGetCartItemsQuery(undefined, { skip: !token });
-  const { data: userData } = useGetUserByIdQuery(undefined, { skip: !token });
+  const {
+    data: cartItems,
+    isLoading: cartLoading,
+    isError: cartError,
+    isFetching: cartFetching,
+    refetch: refetchCart,
+  } = useGetCartItemsQuery(undefined, { skip: !token });
+  const {
+    data: userData,
+    isLoading: userLoading,
+    isError: userError,
+    isFetching: userFetching,
+    refetch: refetchUser,
+  } = useGetUserByIdQuery(undefined, { skip: !token });
   const [updateUser, { isLoading: savingDefault }] = useUpdateUserMutation();
   const [placeOrder] = usePlaceOrderMutation();
   const [verifyPayment] = useVerifyPaymentMutation();
@@ -524,6 +537,24 @@ function CheckoutPage() {
         }
         email={user?.email}
         itemCount={placedOrder.items.reduce((sum, i) => sum + i.quantity, 0)}
+      />
+    );
+  }
+
+  // Don't show ₹0 totals or an empty address list while the bag and profile are still loading.
+  if (cartLoading || userLoading) return <LoadingState label="Loading checkout…" rows={4} />;
+  // Only when there's nothing to show: if a background refetch fails (e.g. during payment),
+  // RTK Query keeps the last good data and the page stays as it is.
+  if ((cartError && !cartItems) || (userError && !userData)) {
+    return (
+      <ErrorState
+        title="We couldn't load checkout"
+        message="Nothing has been charged. Check your connection and try again."
+        onRetry={() => {
+          if (cartError) refetchCart();
+          if (userError) refetchUser();
+        }}
+        retrying={cartFetching || userFetching}
       />
     );
   }

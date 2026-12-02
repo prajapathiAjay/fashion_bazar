@@ -4,6 +4,7 @@ import { Printer } from "lucide-react";
 import { useGetMyOrdersQuery } from "../lib/api/checkoutApi";
 import { useGetStoreSettingsQuery } from "../lib/api/settingsApi";
 import { formatPrice } from "../utils/formatPrice";
+import { ErrorState, LoadingState } from "../components/QueryState";
 
 const formatDate = (date) =>
   date ? new Date(date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—";
@@ -14,11 +15,23 @@ function InvoicePage() {
   const { orderId } = useParams();
   const location = useLocation();
   const token = useSelector((state) => state.auth.token);
-  const { data: orders, isLoading } = useGetMyOrdersQuery(undefined, { skip: !token });
+  const { data: orders, isLoading, isError, isFetching, refetch } = useGetMyOrdersQuery(undefined, { skip: !token });
+  // Store details are optional on the invoice: if they fail, "Fashion Bazar" is used instead.
   const { data: store } = useGetStoreSettingsQuery();
 
   if (!token) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
-  if (isLoading) return <p className="p-10 text-center text-sm text-muted">Loading invoice…</p>;
+  if (isLoading) return <LoadingState label="Loading invoice…" rows={2} className="max-w-3xl" />;
+  // Without this, a failed request would wrongly say "We couldn't find this order".
+  if (isError && !orders) {
+    return (
+      <ErrorState
+        title="We couldn't load this invoice"
+        message="Check your connection and try again."
+        onRetry={refetch}
+        retrying={isFetching}
+      />
+    );
+  }
 
   const order = orders?.find((o) => o.orderNumber === orderId);
   if (!order) {
